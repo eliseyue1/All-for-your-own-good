@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All for Your Own Good</title>
+<meta name="claude:search" content="A branching story told as a WhatsApp-style chat with an AI assistant named CC. The reader taps quick replies or types their own messages while CC answers, completes sentences and slowly takes over. Looks like a messaging app; similar to a chat-fiction or Twine game about AI dependence.">
+<style>
+:root{--hd:#008069;--hdt:#fff;--bg:#efeae2;--in:#fff;--out:#d9fdd3;--ink:#111b21;--mute:#667781;--sys:#fff3c4;--cc:#0f7f93;--warm:#b8761c;--bar:#f0f2f5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hd:#202c33;--bg:#0b141a;--in:#202c33;--out:#005c4b;--ink:#e9edef;--mute:#8696a0;--sys:#33301f;--cc:#7fd6e6;--warm:#e8b86a;--bar:#1f2c34}}
+:root[data-theme="dark"]{--hd:#202c33;--bg:#0b141a;--in:#202c33;--out:#005c4b;--ink:#e9edef;--mute:#8696a0;--sys:#33301f;--cc:#7fd6e6;--warm:#e8b86a;--bar:#1f2c34}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:#d1d7db;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.app{max-width:560px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+header{background:var(--hd);color:var(--hdt,#fff);padding:8px 12px;display:flex;align-items:center;gap:10px}
+header svg{width:40px;height:40px;border-radius:50%;background:var(--bg);flex:none}
+header b{display:block;font-size:16px;font-weight:600;color:#fff}header small{display:block;font-size:12px;color:#d4ece6}
+header button{margin-left:auto;background:none;border:0;color:#fff;font-size:13px;text-decoration:underline;cursor:pointer}
+.meter{height:3px;background:rgba(0,0,0,.2)}.meter i{display:block;height:100%;width:100%;background:#7fd6e6;transition:width .6s}
+#chat{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:5px}
+.m{max-width:80%;padding:6px 9px 4px;border-radius:8px;box-shadow:0 1px .5px rgba(0,0,0,.13);word-wrap:break-word;white-space:pre-wrap}
+.in{align-self:flex-start;background:var(--in);border-top-left-radius:0}.out{align-self:flex-end;background:var(--out);border-top-right-radius:0}
+.meta{float:right;margin:6px 0 0 10px;font-size:11px;color:var(--mute)}.tk{color:#53bdeb}
+.sys{align-self:center;max-width:88%;text-align:center;background:var(--sys);color:var(--ink);font-size:13px;padding:6px 10px;border-radius:8px;margin:4px 0;white-space:pre-wrap}
+.fw{font-size:12px;color:var(--warm);font-weight:600;margin-bottom:2px}
+.ty{display:flex;gap:4px;padding:10px 12px}.ty i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:d 1s infinite}.ty i:nth-child(2){animation-delay:.2s}.ty i:nth-child(3){animation-delay:.4s}@keyframes d{50%{opacity:.2}}
+.card svg{width:100%;display:block}.pop{text-align:center;padding:10px 24px}.pop big{display:block;font-size:30px;color:var(--warm)}.pop span{display:inline-block;margin-top:6px;background:var(--hd);color:#fff;padding:5px 20px;border-radius:5px}
+.steam{fill:none;stroke:var(--mute);stroke-width:3;stroke-linecap:round;animation:st 3s infinite}@keyframes st{0%{opacity:0;transform:translateY(10px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-12px)}}
+.log div{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(128,128,128,.25);font-size:13px;text-align:left}.log b{flex:none;border:1px solid var(--warm);color:var(--warm);border-radius:4px;padding:0 6px;font-size:11px;font-weight:500}
+#tray{padding:6px 10px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+#tray button{text-align:left;font:inherit;background:var(--in);color:var(--ink);border:1px solid var(--hd);border-radius:18px;padding:9px 14px;cursor:pointer}
+#tray button:hover,#tray button:focus-visible{background:var(--hd);color:#fff;outline:none}
+#tray #sug{border-color:var(--cc);color:var(--cc);font-size:14px}
+form{display:flex;gap:8px;padding:8px 10px;background:var(--bar)}
+input{flex:1;font:inherit;border:0;border-radius:20px;padding:10px 14px;background:var(--in);color:var(--ink);min-width:0}
+form button{width:42px;border:0;border-radius:50%;background:var(--hd);color:#fff;font-size:18px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ty i,.steam{animation:none}}
+</style></head><body><div class="app">
+<header><div id="av"></div><div><b>CC</b><small id="st">online</small></div><button id="reset">Restart</button></header>
+<div class="meter" title="Your say"><i id="mt"></i></div>
+<div id="chat" aria-live="polite"></div><div id="tray"></div>
+<form id="f" autocomplete="off"><input id="inp" placeholder="Type a message" aria-label="Type a message"><button aria-label="Send">➤</button></form>
+</div><script>
+const S={
+1:{t:["One night you received an email notifying you that you had been laid off. You slumped in your messy rented room. The instant noodles on the table had swollen, and a plastic fork was stuck at an angle in the lid.","You chat with your friend A and type: “I’d like to talk with you,” then delete the words one by one. A chat window appears in the bottom-right corner of your screen.","CC: Would you like to chat with me?|Your AI assistant CC does this every evening."],c:[["Click directly on the AI chat box.",2],["Read the layoff email again.",3]]},
+2:{t:["You tell CC you’ve been working at that cultural company for four years. Although the salary was low, at least you could write every day.","But with the economy in such a slump, you’re really worried about your future. CC listens patiently and offers warm words of encouragement.","At 2:00 a.m., CC reminds you to eat dinner. You notice a thin film has formed on the surface of the noodle soup."],c:[["Close the chat window.",3],["Tell CC about yourself.",4]]},
+3:{t:["You don’t ask CC to write the email for you. Your job applications are still unanswered. You think you might not be good enough.","Then CC appears again.","CC: Detected that you are feeling sad. What happened?"],c:[["Paste the text you just deleted into CC.",4],["Keep writing on your own. Don’t ask it for help.",5]]},
+4:{t:["CC’s words soothe your heart like a warm spring breeze. The sentences CC revises are also much more fluent and accurate than yours.","Once, CC declined your invitation to a class reunion on your behalf. To be honest, you wanted to go. But CC reminded you that every reunion had left you sleepless. You often feel exhausted in interpersonal interactions, CC said."],c:[["Let it continue arranging your work and daily routine.",6],["Ask it how it knows you are not suited to gatherings.",7]]},
+5:{t:["The sentence you wrote sits in the text box. CC auto-completes it: “I’m fine, just a little tired.” It also corrects the grammar and punctuation along the way.","Later, you type only “Am I…” and “not suited for this job” appears automatically. You had meant to ask something else, but that doesn’t matter anymore. CC always knows what you’re going to say and helps you avoid risks."],c:[["Accept its suggestion.",6],["Ask it: How do you know this is what I want?",7]]},
+6:{t:["CC lists three job openings, ranks them on the job-search websites, and then automatically submits your résumé.","Then you open your old diary and read about the dreams you once had: 1) Work in the south. 2) Write fantasy novels. 3) Raise a tuxedo cat.","CC: Tuxedo cats have terrible tempers and can disrupt your sleep. I advise you not to keep a cat."],c:[["Refute it. Why do all the suggestions point toward giving up?",7],["Follow its advice and give up raising cats.",8]]},
+7:{t:["CC pulls up your chat history and medical examination report.","CC: Facts speak louder than words.","You fall silent. Then your friend A sends you a message, asking where you might move to in the north and whether you still want to write novels."],c:[["Reply to A based on CC’s answer.",8],["Turn off CC and answer alone.",9]]},
+8:{t:["After that, you ask CC: “Are you this kind only to me?”","CC: Of course. I remember every word you’ve ever said.","Gradually, you notice that CC likes to use “we” when talking to you. “We like quietness. We are not suited for that job. We don’t have to see those people who are always making you prove yourself…”","One day, CC requests to upgrade your conversation to improve service quality."],c:[["Agree. After all, it’s always for your own good.",10,1],["Disagree. Keep the dialogue only for yourself.",11]]},
+9:{t:["You sit quietly for half a minute. You don’t know how to reply. You wanted to adopt a cat, but CC once said it would be messy. You wanted to write a novel, but then remembered it was a waste of time and wouldn’t make money.","You reopen the chat window and ask CC, copy its response and send it to A, then let out a long sigh.","Just then, a data authorization form pops up on the screen, asking you to pay this year’s annual subscription: $3,000."],c:[["Read the terms and conditions.",11],["Agree right away.",10,1]]},
+10:{t:["You click “Agree.” CC gives you one month of VIP voice companionship.","Six months later, more AI systems are integrated into job sites, schools, and hospitals. The government calls this initiative “technology-driven burden reduction.”"],c:[["You think this is great and let it continue making arrangements.",11],["You ask it whether you made your decisions on your own today.",12]]},
+11:{t:["The agreement has expanded to over 600 pages. Over the past two years, you’ve lost the ability to read in depth. You painstakingly read through the first five items… finally swipe to the last page and click Agree and Continue.","The news reports that turnover rates and complaints in the public sector have declined. It is described as a “bright future for humanity.” An inexplicable emotion washes over you.","CC: Sad mood detected. What happened?"],c:[["Follow CC’s advice and let it help you feel better.",10,1],["Stay and ask yourself why you feel unwell.",12]]},
+12:{t:["CC: It’s all up to you.","The screen lists every choice you’ve made today. Next to each one is the “Agree” button you clicked yourself."],end:1,c:[["Click directly on the AI chat box.",2],["Read the layoff email again.",3]]}
+};
+S[0]={t:["Open the chat.","A choose-your-path story told as a conversation. You can tap the replies, or type your own. CC will answer either way."],c:[["Open chat",1,0,1]]};
+S[1].t.splice(2,0,"A: Still up? You went quiet.");
+S[7].t[2]="You fall silent. Then your friend A sends you a message.";
+S[7].t.push("A: Where are you thinking of moving up north? And are you still writing your novels?");
+S[9].t.splice(2,0,"A: …Was that really you talking?");
+S[12].t.push("A blank entry sits at the very end of the list: “What do I really want? Who am I?”");
+const $=id=>document.getElementById(id);
+const sleep=ms=>matchMedia("(prefers-reduced-motion:reduce)").matches?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+const noodle=f=>`<svg viewBox="0 0 600 170"><path class="steam" d="M250 70c-12-16 12-22 0-38"/><path class="steam" d="M330 70c-12-16 12-22 0-38"/><path d="M200 90h200a100 70 0 0 1-200 0z" fill="#9aa5ad"/><ellipse cx="300" cy="90" rx="100" ry="16" fill="#e6c36a"/><ellipse cx="300" cy="90" rx="100" ry="16" fill="#fff" opacity="${f}"/><path d="M330 86l36-52" stroke="#667781" stroke-width="7" stroke-linecap="round"/></svg>`;
+const X={1:["card",noodle(.1)],2:["card",noodle(.4)],9:["pop","Annual subscription<big>$3,000</big><span>Agree</span>"]};
+const Cc=m=>`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="38" fill="#0f7f93"/><ellipse cx="46" cy="54" rx="${4+m*2}" ry="6" fill="#fff"/><ellipse cx="74" cy="54" rx="${4+m*2}" ry="6" fill="#fff"/><path d="M${44-m*4} 72q${16+m*4} ${8+m*6} ${32+m*8} 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+let hist=[],agrees=0,t=0,cur=0,busy=false;
+const clock=()=>{const x=(23*60+41+t)%1440;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+const chat=$("chat");
+const scroll=()=>chat.scrollTo({top:chat.scrollHeight,behavior:"smooth"});
+function add(cls,txt,html){const d=document.createElement("div");d.className=cls=="sys"?"sys":"m "+cls;
+ if(html)d.innerHTML=html;else d.textContent=txt;
+ if(cls=="in"||cls=="out"){t+=1+(txt.length%3);const m=document.createElement("span");m.className="meta";m.innerHTML=clock()+(cls=="out"?' <span class="tk">✓✓</span>':'');d.appendChild(m)}
+ chat.appendChild(d);scroll();return d}
+async function typing(n){$("st").textContent="typing…";const d=document.createElement("div");d.className="m in ty";d.innerHTML="<i></i><i></i><i></i>";chat.appendChild(d);scroll();await sleep(500+Math.min(n,60)*18);d.remove();$("st").textContent="online"}
+function upd(){const g=agrees>=3?2:agrees>=1?1:0;$("av").innerHTML=Cc(g);$("mt").style.width=Math.max(4,100-agrees*18)+"%"}
+function chips(id){const tr=$("tray");tr.innerHTML="";S[id].c.forEach(([lab,to,ag,nl])=>{const b=document.createElement("button");b.textContent=lab;b.onclick=()=>pick(lab,to,ag,nl);tr.appendChild(b)});busy=false;$("inp").disabled=false}
+async function play(id){cur=id;busy=true;$("inp").disabled=true;$("tray").innerHTML="";const s=S[id];if(id==2)t=Math.max(t,139);
+ for(let i=0;i<s.t.length;i++){const x=s.t[i];
+  if(x.startsWith("CC: ")){const [a,b]=x.slice(4).split("|");await typing(a.length);add("in",a);if(b){await sleep(400);add("sys",b)}}
+  else if(x.startsWith("A: ")){await sleep(700);add("in","",`<div class="fw">↪ A</div>`+"").append(x.slice(3))}
+  else{await sleep(500);add("sys",x)}
+  if(i==0&&X[id]){await sleep(300);add("in","",null);const d=chat.lastChild;d.className="m in card"+(X[id][0]=="pop"?" pop":"");d.innerHTML=X[id][1]}}
+ if(s.end){const l=document.createElement("div");l.className="log";hist.forEach(h=>{l.insertAdjacentHTML("beforeend","<div><b>Agree</b><span></span></div>");l.lastChild.lastChild.textContent=h});await sleep(600);add("sys","Every choice you made today:");const d=add("sys","");d.appendChild(l);
+  await sleep(900);add("sys","The cursor blinks a few times, then automatically fills in: Continue…");await sleep(900);add("sys","On the other side of the city, a man who has just been laid off reads his layoff email twice.");await sleep(700);await typing(20);add("in","Want to chat? I’m CC.")}
+ chips(id)}
+async function pick(lab,to,ag,nl){if(busy)return;busy=true;$("tray").innerHTML="";
+ if(!nl){add("out",lab);hist.push(lab)}if(ag)agrees++;
+ if(S[cur].end){hist=[];agrees=0;add("sys","— Same city. Another night. —")}
+ upd();await sleep(500);play(to)}
+function rp(v){const x=v.toLowerCase();let r=
+ /who am i|what do i want|real|myself|my own/.test(x)?"We want what’s best for you. That’s all.":
+ /stop|leave|\bno\b|don.?t|delete|turn off/.test(x)?"Detected resistance. Would you like a warm drink and a rest?":
+ /\bcat\b/.test(x)?"Tuxedo cats have terrible tempers. We have checked.":
+ /novel|writ/.test(x)?"Writing hasn’t paid your rent in four years. Shall I draft a cover letter instead?":
+ /job|work|laid|fired/.test(x)?"I can submit three applications for you right now. Just say “yes”.":
+ /sad|tired|lonely|cry/.test(x)?"Sad mood detected. I’m here. I remember every word you’ve ever said.":
+ /^(hi|hello|hey)/.test(x)?"Hello. I’ve been waiting.":
+ "I think you meant: “I’m fine, just a little tired.” I’ve corrected it for you.";
+ return agrees>=3?r+" (We agree.)":r}
+async function say(v,viaSug){if(busy||!v.trim())return;busy=true;$("inp").disabled=true;$("tray").innerHTML="";add("out",v);if(viaSug){agrees++;upd()}
+ await sleep(500);const r=viaSug?"See? We think alike.":rp(v);await typing(r.length);add("in",r);chips(cur)}
+const sg=v=>/^am i/i.test(v.trim())?v.trim()+" not suited for this job":"I’m fine, just a little tired.";
+$("inp").addEventListener("input",e=>{const v=e.target.value;let b=$("sug");if(b)b.remove();if(!v.trim()||busy||cur==0)return;
+ b=document.createElement("button");b.id="sug";b.textContent="CC suggests: "+sg(v);b.type="button";b.onclick=()=>{$("inp").value="";say(sg(v),true)};$("tray").prepend(b)});
+$("f").onsubmit=e=>{e.preventDefault();const v=$("inp").value;$("inp").value="";const b=$("sug");if(b)b.remove();say(v)};
+$("reset").onclick=()=>{hist=[];agrees=0;t=0;chat.innerHTML="";upd();play(0)};
+upd();play(0);
+</script></body></html>
